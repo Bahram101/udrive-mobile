@@ -1,17 +1,32 @@
 const googleMapsApiKey = process.env.GOOGLE_MAPS_API_KEY;
-if (!googleMapsApiKey) {
+const apiUrl = process.env.EXPO_PUBLIC_API_URL;
+
+// Fail the store build on the EAS builder instead of shipping an app with
+// a blank map or a backend Android refuses to reach (cleartext http).
+if (
+  process.env.EAS_BUILD === "true" &&
+  process.env.EAS_BUILD_PROFILE === "production"
+) {
+  if (!googleMapsApiKey) {
+    throw new Error("GOOGLE_MAPS_API_KEY is not set for the production build.");
+  }
+  if (!apiUrl?.startsWith("https://")) {
+    throw new Error("EXPO_PUBLIC_API_URL must be an https:// URL in production.");
+  }
+} else if (!googleMapsApiKey) {
   console.warn("WARNING: GOOGLE_MAPS_API_KEY is not set in the environment. Google Maps will not work on Android.");
 }
 
 module.exports = {
   expo: {
-    name: "udrive-mobile",
+    name: "uDrive",
     slug: "udrive-mobile",
     version: "1.0.0",
     orientation: "portrait",
     icon: "./assets/images/icon.png",
     scheme: "udrive-mobile",
-    userInterfaceStyle: "automatic",
+    // The UI is light-only (GluestackUIProvider mode="light").
+    userInterfaceStyle: "light",
     // react-native-maps has no web support, and Expo Router's web SSR
     // crashes trying to render screens that import it — the app is
     // mobile-only, so web is excluded rather than worked around.
@@ -52,10 +67,6 @@ module.exports = {
         "android.permission.FOREGROUND_SERVICE_LOCATION",
       ],
     },
-    web: {
-      output: "static",
-      favicon: "./assets/images/favicon.png",
-    },
     plugins: [
       "expo-router",
       [
@@ -65,9 +76,6 @@ module.exports = {
           imageWidth: 200,
           resizeMode: "contain",
           backgroundColor: "#ffffff",
-          dark: {
-            backgroundColor: "#000000",
-          },
         },
       ],
       "expo-secure-store",
@@ -91,6 +99,10 @@ module.exports = {
       [
         "expo-notifications",
         {
+          // Android draws the status-bar icon from its alpha channel only, so
+          // a full-colour app icon would render as a solid square.
+          icon: "./assets/images/android-icon-monochrome.png",
+          color: "#9333ea",
           sounds: ["./assets/sounds/alarm.wav", "./assets/sounds/arrived.wav"],
         },
       ],

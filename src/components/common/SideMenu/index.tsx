@@ -189,22 +189,24 @@ export default function SideMenu({ visible, onClose }: SideMenuProps) {
             </Pressable>
           </ScrollView>
 
-          <View className="gap-2 border-t border-border pt-4">
-            {switchRole.isError && (
-              <Text className="text-center text-xs text-destructive">
-                {switchRole.error.message}
-              </Text>
-            )}
+          {user?.role !== "ADMIN" && (
+            <View className="gap-2 border-t border-border pt-4">
+              {switchRole.isError && (
+                <Text className="text-center text-xs text-destructive">
+                  {switchRole.error.message}
+                </Text>
+              )}
 
-            <AppButton
-              className={Platform.OS === "android" ? "mb-10" : ""}
-              variant="outline"
-              isLoading={switchRole.isPending}
-              onPress={handleSwitchRole}
-            >
-              {roleSwitchLabel}
-            </AppButton>
-          </View>
+              <AppButton
+                className={Platform.OS === "android" ? "mb-10" : ""}
+                variant="outline"
+                isLoading={switchRole.isPending}
+                onPress={handleSwitchRole}
+              >
+                {roleSwitchLabel}
+              </AppButton>
+            </View>
+          )}
         </Animated.View>
 
         <Animated.View className="flex-1 bg-black/30" style={backdropStyle}>

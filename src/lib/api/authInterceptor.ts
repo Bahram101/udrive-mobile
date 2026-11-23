@@ -31,13 +31,8 @@ async function refreshAccessToken(): Promise<string> {
 
 export function attachAuthInterceptor(apiClient: AxiosInstance) {
   apiClient.interceptors.response.use(
-    (response) => {
-      // console.log("REQUEST");
-      // console.log("RES", JSON.stringify(response, null, 2));
-      return response;
-    },
+    (response) => response,
     async (error: unknown) => {
-      console.log("Req error");
       if (!axios.isAxiosError(error) || error?.response?.status !== 401) {
         throw error;
       }

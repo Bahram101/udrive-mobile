@@ -11,10 +11,14 @@ if (
     throw new Error("GOOGLE_MAPS_API_KEY is not set for the production build.");
   }
   if (!apiUrl?.startsWith("https://")) {
-    throw new Error("EXPO_PUBLIC_API_URL must be an https:// URL in production.");
+    throw new Error(
+      "EXPO_PUBLIC_API_URL must be an https:// URL in production.",
+    );
   }
 } else if (!googleMapsApiKey) {
-  console.warn("WARNING: GOOGLE_MAPS_API_KEY is not set in the environment. Google Maps will not work on Android.");
+  console.warn(
+    "WARNING: GOOGLE_MAPS_API_KEY is not set in the environment. Google Maps will not work on Android.",
+  );
 }
 
 module.exports = {
@@ -41,7 +45,7 @@ module.exports = {
       },
     },
     android: {
-      package: "com.udrive.mobile",
+      package: "kz.udrive.taxi",
       // In EAS builds this comes from the GOOGLE_SERVICES_JSON file
       // environment variable, so the real credentials never touch git.
       googleServicesFile:

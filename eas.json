@@ -22,6 +22,10 @@
       "android": {
         "buildType": "app-bundle"
       }
+    },
+    "testflight": {
+      "extends": "production",
+      "environment": "preview"
     }
   },
   "submit": {
@@ -30,6 +34,9 @@
         "track": "internal",
         "releaseStatus": "draft"
       }
+    },
+    "testflight": {
+      "extends": "production"
     }
   }
 }

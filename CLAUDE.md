@@ -14,6 +14,11 @@
 - `uDrive-backend` — API (Next.js + Prisma + PostgreSQL), см. его `CLAUDE.md`. Приложение ходит в него напрямую (`EXPO_PUBLIC_API_URL`).
 - `uDrive-web` — публичный сайт + админ-панель, см. его `CLAUDE.md`.
 
+## Окружения и запуск
+
+- Dev (`.env`) и `development`/`preview`-сборки используют `https://api-test.u-drive.kz/api`, `production`-сборка — `https://api.u-drive.kz/api` (задано в `eas.json`).
+- Metro: в одной Wi-Fi сети — `npx expo start -c`, в другой сети — `npx expo start -c --tunnel`.
+
 ## Стек
 
 - Expo SDK 58, Expo Router, React Native 0.88, React 19, TypeScript

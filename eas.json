@@ -34,7 +34,7 @@
         "EXPO_PUBLIC_API_URL": "https://api.u-drive.kz/api"
       }
     },
-    "testflight": {
+    "staging": {
       "extends": "production",
       "environment": "preview",
       "env": {
@@ -50,8 +50,11 @@
         "releaseStatus": "draft"
       }
     },
-    "testflight": {
-      "extends": "production"
+    "staging": {
+      "android": {
+        "track": "internal",
+        "releaseStatus": "completed"
+      }
     }
   }
 }

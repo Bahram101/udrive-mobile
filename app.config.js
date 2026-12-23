@@ -1,12 +1,8 @@
 const apiUrl = process.env.EXPO_PUBLIC_API_URL;
 
-// Staging builds (staging API) get their own app id and name so they install
-// next to the store app instead of replacing it.
 const isStaging = process.env.APP_VARIANT === "staging";
 const appId = isStaging ? "kz.udrive.taxi.dev" : "kz.udrive.taxi";
 
-// Fail the store build on the EAS builder instead of shipping an app with
-// a backend Android refuses to reach (cleartext http).
 if (
   process.env.EAS_BUILD === "true" &&
   process.env.EAS_BUILD_PROFILE === "production"
@@ -26,13 +22,8 @@ module.exports = {
     orientation: "portrait",
     icon: "./assets/images/icon.png",
     scheme: isStaging ? "udrive-mobile-dev" : "udrive-mobile",
-    // The UI is light-only (GluestackUIProvider mode="light").
     userInterfaceStyle: "light",
-    // @maplibre/maplibre-react-native has no web support, and Expo Router's
-    // web SSR crashes trying to render screens that import it — the app is
-    // mobile-only, so web is excluded rather than worked around.
     platforms: ["ios", "android"],
-    // newArchEnabled: true,
     ios: {
       supportsTablet: true,
       bundleIdentifier: appId,
@@ -43,8 +34,6 @@ module.exports = {
     },
     android: {
       package: appId,
-      // In EAS builds this comes from the GOOGLE_SERVICES_JSON file
-      // environment variable, so the real credentials never touch git.
       googleServicesFile:
         process.env.GOOGLE_SERVICES_JSON ?? "./google-services.json",
       adaptiveIcon: {
@@ -53,7 +42,6 @@ module.exports = {
         backgroundImage: "./assets/images/android-icon-background.png",
         monochromeImage: "./assets/images/android-icon-monochrome.png",
       },
-      // edgeToEdgeEnabled: true,
       predictiveBackGestureEnabled: false,
       permissions: [
         "android.permission.ACCESS_COARSE_LOCATION",

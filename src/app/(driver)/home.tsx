@@ -4,9 +4,9 @@ import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import ScreenLayout from "@/components/common/ScreenLayout";
-import { Text } from "@/components/ui/text";
 import { AccessRestrictedBanner } from "@/features/driver/components/AccessRestrictedBanner";
 import { AccessRestrictedSheet } from "@/features/driver/components/AccessRestrictedSheet";
+import { DriverIdleMap } from "@/features/driver/components/DriverIdleMap";
 import { OnlineToggle } from "@/features/driver/components/OnlineToggle";
 import { useDriverAccessChecklist } from "@/features/driver/hooks/useDriverAccessChecklist";
 import { useDriverStatus } from "@/features/driver/hooks/useDriverStatus";
@@ -46,59 +46,41 @@ export default function DriverOrderFeedScreen() {
     </Pressable>
   );
 
-  if (currentOrder.data) {
-    return (
-      <ScreenLayout
-        floatingHeader
-        topBarCenter={<OnlineToggle />}
-        topBarRight={settingsButton}
-      >
-        {showAccessBanner && (
-          <View style={{ marginTop: floatingHeaderHeight }}>
-            <AccessRestrictedBanner
-              hasBlockers={showAccessBanner}
-              hasHardBlockers={hasHardBlockers}
-              onPress={() => setIsAccessSheetOpen(true)}
-            />
-          </View>
-        )}
-        <OrderMap order={currentOrder.data} role="driver" />
-
-        <OrderSheet
-          order={currentOrder.data}
-          onCancel={handleCancel}
-          isCancelling={cancelOrder.isPending}
-          cancelErrorMessage={cancelOrder.error?.message}
-        >
-          <DriverOrderStatusAction
-            order={currentOrder.data}
-            onUpdated={() => currentOrder.refetch()}
-          />
-        </OrderSheet>
-
-        <AccessRestrictedSheet
-          visible={isAccessSheetOpen}
-          onClose={() => setIsAccessSheetOpen(false)}
-        />
-      </ScreenLayout>
-    );
-  }
-
   return (
-    <ScreenLayout topBarCenter={<OnlineToggle />} topBarRight={settingsButton}>
-      <AccessRestrictedBanner
-        hasBlockers={showAccessBanner}
-        hasHardBlockers={hasHardBlockers}
-        onPress={() => setIsAccessSheetOpen(true)}
-      />
-      <View className="flex-1 items-center justify-center gap-2 px-8">
-        <Ionicons name="time-outline" size={28} color="#737373" />
-        <Text className="text-center text-muted-foreground">
-          {!isOnline
-            ? "Включите линию, чтобы получать заказ"
-            : "Ожидаем заказ…"}
-        </Text>
-      </View>
+    <ScreenLayout
+      floatingHeader
+      topBarCenter={<OnlineToggle />}
+      topBarRight={settingsButton}
+    >
+      {showAccessBanner && (
+        <View style={{ marginTop: floatingHeaderHeight }}>
+          <AccessRestrictedBanner
+            hasBlockers={showAccessBanner}
+            hasHardBlockers={hasHardBlockers}
+            onPress={() => setIsAccessSheetOpen(true)}
+          />
+        </View>
+      )}
+
+      {currentOrder.data ? (
+        <>
+          <OrderMap order={currentOrder.data} role="driver" />
+
+          <OrderSheet
+            order={currentOrder.data}
+            onCancel={handleCancel}
+            isCancelling={cancelOrder.isPending}
+            cancelErrorMessage={cancelOrder.error?.message}
+          >
+            <DriverOrderStatusAction
+              order={currentOrder.data}
+              onUpdated={() => currentOrder.refetch()}
+            />
+          </OrderSheet>
+        </>
+      ) : (
+        <DriverIdleMap isOnline={isOnline} />
+      )}
 
       <AccessRestrictedSheet
         visible={isAccessSheetOpen}

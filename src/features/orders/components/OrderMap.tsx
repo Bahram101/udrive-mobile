@@ -1,17 +1,18 @@
+import type { CameraRef } from "@maplibre/maplibre-react-native";
 import * as Location from "expo-location";
-import { useEffect, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
-import MapView, { Marker, UrlTile } from "react-native-maps";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { View } from "react-native";
 
-import { OsmAttribution } from "@/components/common/OsmAttribution";
+import {
+  AppMap,
+  AppMapMarker,
+  type MapCoordinates,
+  toLngLat,
+  toLngLatBounds,
+} from "@/components/common/AppMap";
 import { COLORS } from "@/constants/theme";
 
 import type { Order } from "../orders.types";
-
-type Coordinates = {
-  latitude: number;
-  longitude: number;
-};
 
 type OrderMapProps = {
   order: Order;
@@ -19,9 +20,10 @@ type OrderMapProps = {
 };
 
 export function OrderMap({ order, role }: OrderMapProps) {
-  const mapRef = useRef<MapView>(null);
+  const cameraRef = useRef<CameraRef>(null);
   const hasFitted = useRef(false);
-  const [ownLivePosition, setOwnLivePosition] = useState<Coordinates | null>(
+  const [isMapReady, setIsMapReady] = useState(false);
+  const [ownLivePosition, setOwnLivePosition] = useState<MapCoordinates | null>(
     null,
   );
 
@@ -66,78 +68,81 @@ export function OrderMap({ order, role }: OrderMapProps) {
     };
   }, [role]);
 
-  const clientPosition: Coordinates | null =
-    order.fromLat != null && order.fromLng != null
-      ? { latitude: order.fromLat, longitude: order.fromLng }
-      : null;
+  const clientPosition = useMemo<MapCoordinates | null>(
+    () =>
+      order.fromLat != null && order.fromLng != null
+        ? { latitude: order.fromLat, longitude: order.fromLng }
+        : null,
+    [order.fromLat, order.fromLng],
+  );
 
-  const driverPosition: Coordinates | null =
-    role === "driver"
-      ? ownLivePosition
-      : order.driver?.lat != null && order.driver?.lng != null
-        ? { latitude: order.driver.lat, longitude: order.driver.lng }
-        : null;
+  const driverPosition = useMemo<MapCoordinates | null>(() => {
+    if (role === "driver") return ownLivePosition;
+    return order.driver?.lat != null && order.driver?.lng != null
+      ? { latitude: order.driver.lat, longitude: order.driver.lng }
+      : null;
+  }, [role, ownLivePosition, order.driver]);
 
   useEffect(() => {
     if (
+      !isMapReady ||
       hasFitted.current ||
-      !mapRef.current ||
+      !cameraRef.current ||
       !driverPosition ||
       !clientPosition
-    )
+    ) {
       return;
+    }
 
     hasFitted.current = true;
-    mapRef.current.fitToCoordinates([driverPosition, clientPosition], {
-      edgePadding: { top: 60, right: 60, bottom: 60, left: 60 },
-      animated: true,
+    const isSamePoint =
+      driverPosition.latitude === clientPosition.latitude &&
+      driverPosition.longitude === clientPosition.longitude;
+
+    if (isSamePoint) {
+      cameraRef.current.easeTo({
+        center: toLngLat(clientPosition),
+        zoom: 15,
+        duration: 500,
+      });
+      return;
+    }
+
+    cameraRef.current.fitBounds(toLngLatBounds(driverPosition, clientPosition), {
+      padding: { top: 60, right: 60, bottom: 60, left: 60 },
+      duration: 500,
+      easing: "ease",
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    driverPosition?.latitude,
-    driverPosition?.longitude,
-    clientPosition?.latitude,
-    clientPosition?.longitude,
-  ]);
+  }, [isMapReady, driverPosition, clientPosition]);
 
   if (!clientPosition || !order.driverId) return null;
 
   return (
     <View className="flex-1">
-      <MapView
-        ref={mapRef}
-        style={StyleSheet.absoluteFill}
-        mapType="none"
-        showsUserLocation
-        initialRegion={{
-          ...clientPosition,
-          latitudeDelta: 0.02,
-          longitudeDelta: 0.02,
-        }}
+      <AppMap
+        initialCoordinate={clientPosition}
+        cameraRef={cameraRef}
+        onMapReady={() => setIsMapReady(true)}
       >
-        <UrlTile
-          urlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-          maximumZ={19}
-          flipY={false}
-        />
         {role === "driver" ? (
-          <Marker
+          <AppMapMarker
+            id="client"
             coordinate={clientPosition}
             title="Клиент"
             description={order.fromAddress}
-            pinColor={COLORS.brand[800]}
+            color={COLORS.brand[800]}
           />
         ) : (
           driverPosition && (
-            <Marker
+            <AppMapMarker
+              id="driver"
               coordinate={driverPosition}
               title="Водитель"
-              pinColor="#0ea5e9"
+              color="#0ea5e9"
             />
           )
         )}
-      </MapView>
-      <OsmAttribution />
+      </AppMap>
     </View>
   );
 }

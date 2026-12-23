@@ -1,23 +1,21 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Location from "expo-location";
 import { useEffect, useState } from "react";
-import { Modal, Pressable, StyleSheet, View } from "react-native";
-import MapView, { Marker, UrlTile } from "react-native-maps";
+import { Modal, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import AppButton from "@/components/common/AppButton";
-import { OsmAttribution } from "@/components/common/OsmAttribution";
+import {
+  AppMap,
+  AppMapMarker,
+  type MapCoordinates,
+} from "@/components/common/AppMap";
 import Loader from "@/components/ui/Loader";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { COLORS } from "@/constants/theme";
 
-export type Coordinates = {
-  latitude: number;
-  longitude: number;
-};
-
-const INITIAL_REGION_DELTA = 0.02;
+export type Coordinates = MapCoordinates;
 
 type DestinationPickerModalProps = {
   visible: boolean;
@@ -131,35 +129,19 @@ export function DestinationPickerModal({
         ) : initialCenter && markerCoordinate ? (
           <View className="flex-1">
             <View className="flex-1">
-              <MapView
-                style={StyleSheet.absoluteFill}
-                mapType="none"
-                showsUserLocation
-                initialRegion={{
-                  ...initialCenter,
-                  latitudeDelta: INITIAL_REGION_DELTA,
-                  longitudeDelta: INITIAL_REGION_DELTA,
-                }}
-                onPress={(event) =>
-                  setMarkerCoordinate(event.nativeEvent.coordinate)
-                }
+              <AppMap
+                initialCoordinate={initialCenter}
+                onPress={setMarkerCoordinate}
               >
-                <UrlTile
-                  urlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-                  maximumZ={19}
-                  flipY={false}
-                />
-                <Marker
+                <AppMapMarker
+                  id="destination"
                   coordinate={markerCoordinate}
                   draggable
-                  onDragEnd={(event) =>
-                    setMarkerCoordinate(event.nativeEvent.coordinate)
-                  }
+                  onDragEnd={setMarkerCoordinate}
                   title="Куда"
-                  pinColor={COLORS.brand[800]}
+                  color={COLORS.brand[800]}
                 />
-              </MapView>
-              <OsmAttribution />
+              </AppMap>
             </View>
 
             <VStack

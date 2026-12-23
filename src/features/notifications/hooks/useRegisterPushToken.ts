@@ -72,7 +72,9 @@ export function useRegisterPushToken(role: "driver" | "client" = "driver") {
         NotificationsService.registerPushToken(pushToken, role).catch((err) => console.warn("Failed to register push token:", err));
       }
 
-      register(Notifications);
+      register(Notifications).catch((err) =>
+        console.warn("Failed to register push token:", err),
+      );
 
       Notifications.setBadgeCountAsync(0).catch((err) => console.warn("Failed to set badge count:", err));
 

@@ -11,6 +11,7 @@
         "buildType": "apk"
       },
       "env": {
+        "APP_VARIANT": "staging",
         "EXPO_PUBLIC_API_URL": "https://api-test.u-drive.kz/api"
       }
     },
@@ -20,6 +21,7 @@
         "buildType": "apk"
       },
       "env": {
+        "APP_VARIANT": "staging",
         "EXPO_PUBLIC_API_URL": "https://api-test.u-drive.kz/api"
       }
     },
@@ -34,7 +36,11 @@
     },
     "testflight": {
       "extends": "production",
-      "environment": "preview"
+      "environment": "preview",
+      "env": {
+        "APP_VARIANT": "staging",
+        "EXPO_PUBLIC_API_URL": "https://api-test.u-drive.kz/api"
+      }
     }
   },
   "submit": {

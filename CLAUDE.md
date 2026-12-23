@@ -17,6 +17,7 @@
 ## Окружения и запуск
 
 - Dev (`.env`) и `development`/`preview`-сборки используют `https://api-test.u-drive.kz/api`, `production`-сборка — `https://api.u-drive.kz/api` (задано в `eas.json`).
+- `development`/`preview`/`testflight`-сборки — отдельное приложение `kz.udrive.taxi.dev` «uDrive (Dev)» (`APP_VARIANT=staging` в `eas.json`), ставится рядом с основным `kz.udrive.taxi`. Для него в Firebase отдельное Android-приложение, и `GOOGLE_SERVICES_JSON` окружений development/preview должен его содержать. iOS тестируется только через TestFlight: `eas build -p ios --profile testflight` → `eas submit -p ios --profile testflight --latest` (отдельное приложение в App Store Connect).
 - Metro: в одной Wi-Fi сети — `npx expo start -c`, в другой сети — `npx expo start -c --tunnel`.
 
 ## Стек
@@ -24,14 +25,14 @@
 - Expo SDK 58, Expo Router, React Native 0.88, React 19, TypeScript
 - Документация: https://docs.expo.dev/versions/v58.0.0/ (сверяй с версией `expo` в `package.json` — она меняется).
 - TanStack Query 5, axios, NativeWind 5 + Tailwind 4, gluestack-ui (`src/components/ui`)
-- `expo-location` + `expo-task-manager` (фоновая геолокация), `expo-notifications` (push), `expo-secure-store` (токены), `react-native-maps`
-- Только iOS и Android (web отключён: `react-native-maps` не работает на web)
+- `expo-location` + `expo-task-manager` (фоновая геолокация), `expo-notifications` (push), `expo-secure-store` (токены), `@maplibre/maplibre-react-native` (карты: MapLibre, стиль из `EXPO_PUBLIC_MAP_STYLE_URL`, по умолчанию OpenFreeMap `https://tiles.openfreemap.org/styles/liberty`; в планах свой тайл-сервер и маршруты через OSRM на нашем сервере; при добавлении/обновлении нативного модуля нужна новая dev-сборка)
+- Только iOS и Android (web отключён: `@maplibre/maplibre-react-native` не работает на web)
 
 ## Структура
 
 - `src/app/` — экраны Expo Router по группам: `(auth)` (телефон, OTP), `(onboarding)` (регистрация), `(client)`, `(driver)` (главная, статистика, кошелёк).
 - `src/features/<feature>/` — `api/` (запросы), `hooks/` (React Query), `components/`, `*.types.ts`. Фичи: `auth`, `driver`, `orders`, `notifications`.
-- `src/components/common/` — общие компоненты (`AppButton`, `AppInput`, `PhoneInput`, `ScreenLayout`, `SideMenu`, `BottomSheet` — универсальная модалка снизу экрана (есть `onClosed` — срабатывает, когда анимация закрытия реально завершилась; используй его, а не `setTimeout`, для действий типа `Linking.openSettings()`, которые нельзя запускать поверх ещё закрывающегося `Modal`), `Toast` — успех-баннер сверху экрана с автозакрытием; переиспользуй их вместо нового `Modal`/самодельного уведомления); `src/components/ui/` — gluestack.
+- `src/components/common/` — общие компоненты (`AppButton`, `AppInput`, `AppMap` / `AppMapMarker` (общая обёртка над MapLibre, конфиг стиля — в `src/constants/map.ts`), `PhoneInput`, `ScreenLayout`, `SideMenu`, `BottomSheet` — универсальная модалка снизу экрана (есть `onClosed` — срабатывает, когда анимация закрытия реально завершилась; используй его, а не `setTimeout`, для действий типа `Linking.openSettings()`, которые нельзя запускать поверх ещё закрывающегося `Modal`), `Toast` — успех-баннер сверху экрана с автозакрытием; переиспользуй их вместо нового `Modal`/самодельного уведомления); `src/components/ui/` — gluestack.
 - `src/lib/` — `api/client.ts` (axios + Bearer-токен), `api/authInterceptor.ts` (refresh при 401), `storage/` (SecureStore для токенов, AsyncStorage для пользователя), `phone.ts`, `query/queryClient.ts`.
 - `src/providers/` — `AuthProvider` (сессия), `AuthGate` (редирект неавторизованных), `QueryProvider`.
 
@@ -75,7 +76,7 @@ npm run lint
 - Conventional Commits на английском: `fix(orders): ...`, `feat(driver): ...`.
 - Коммит/пуш — только по просьбе владельца. Не коммитить `.env`.
 - `google-services.json` не хранится в git (`.gitignore`). Локально — файл в корне проекта (скачать из Firebase Console → Project settings → Android app). В EAS-сборках — файловая переменная `GOOGLE_SERVICES_JSON` (есть в development, preview, production). В `.env` её добавлять не нужно.
-- API-ключи Firebase/Google Maps ограничивать в Google Cloud Console (пакет `kz.udrive.taxi` + SHA-1). Пакет `com.udrive.mobile` в Google Play занят — не возвращать.
+- API-ключи Firebase ограничивать в Google Cloud Console (пакет `kz.udrive.taxi` + SHA-1). Пакет `com.udrive.mobile` в Google Play занят — не возвращать. (Google Maps не используется — карты переведены на MapLibre.)
 
 ## Общение
 

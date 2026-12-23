@@ -1,13 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
-import MapView, { Marker, UrlTile } from "react-native-maps";
+import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import AppButton from "@/components/common/AppButton";
 import AppInput from "@/components/common/AppInput";
-import { OsmAttribution } from "@/components/common/OsmAttribution";
+import { AppMap, AppMapMarker } from "@/components/common/AppMap";
 import { Heading } from "@/components/ui/heading";
 import Loader from "@/components/ui/Loader";
 import { Text } from "@/components/ui/text";
@@ -17,7 +16,7 @@ import type { Coordinates } from "@/features/addressCollection/addressCollection
 import { useCreateAddress } from "@/features/addressCollection/hooks/useCreateAddress";
 import { useCurrentLocation } from "@/features/addressCollection/hooks/useCurrentLocation";
 
-const INITIAL_REGION_DELTA = 0.005;
+const INITIAL_ZOOM = 16;
 
 export default function AddressCollectionScreen() {
   const router = useRouter();
@@ -115,37 +114,20 @@ export default function AddressCollectionScreen() {
             <AppButton onPress={location.refetch}>Попробовать снова</AppButton>
           </VStack>
         ) : location.coordinate && activeCoordinate ? (
-          <>
-            <MapView
-              style={StyleSheet.absoluteFill}
-              mapType="none"
-              showsUserLocation
-              initialRegion={{
-                ...location.coordinate,
-                latitudeDelta: INITIAL_REGION_DELTA,
-                longitudeDelta: INITIAL_REGION_DELTA,
-              }}
-              onPress={(event) =>
-                setMarkerCoordinate(event.nativeEvent.coordinate)
-              }
-            >
-              <UrlTile
-                urlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-                maximumZ={19}
-                flipY={false}
-              />
-              <Marker
-                coordinate={activeCoordinate}
-                draggable
-                onDragEnd={(event) =>
-                  setMarkerCoordinate(event.nativeEvent.coordinate)
-                }
-                title="Адрес"
-                pinColor={COLORS.brand[800]}
-              />
-            </MapView>
-            <OsmAttribution />
-          </>
+          <AppMap
+            initialCoordinate={location.coordinate}
+            initialZoom={INITIAL_ZOOM}
+            onPress={setMarkerCoordinate}
+          >
+            <AppMapMarker
+              id="address"
+              coordinate={activeCoordinate}
+              draggable
+              onDragEnd={setMarkerCoordinate}
+              title="Адрес"
+              color={COLORS.brand[800]}
+            />
+          </AppMap>
         ) : null}
       </View>
 

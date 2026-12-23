@@ -1,51 +1,48 @@
-const googleMapsApiKey = process.env.GOOGLE_MAPS_API_KEY;
 const apiUrl = process.env.EXPO_PUBLIC_API_URL;
 
+// Staging builds (staging API) get their own app id and name so they install
+// next to the store app instead of replacing it.
+const isStaging = process.env.APP_VARIANT === "staging";
+const appId = isStaging ? "kz.udrive.taxi.dev" : "kz.udrive.taxi";
+
 // Fail the store build on the EAS builder instead of shipping an app with
-// a blank map or a backend Android refuses to reach (cleartext http).
+// a backend Android refuses to reach (cleartext http).
 if (
   process.env.EAS_BUILD === "true" &&
   process.env.EAS_BUILD_PROFILE === "production"
 ) {
-  if (!googleMapsApiKey) {
-    throw new Error("GOOGLE_MAPS_API_KEY is not set for the production build.");
-  }
   if (!apiUrl?.startsWith("https://")) {
     throw new Error(
       "EXPO_PUBLIC_API_URL must be an https:// URL in production.",
     );
   }
-} else if (!googleMapsApiKey) {
-  console.warn(
-    "WARNING: GOOGLE_MAPS_API_KEY is not set in the environment. Google Maps will not work on Android.",
-  );
 }
 
 module.exports = {
   expo: {
-    name: "uDrive",
+    name: isStaging ? "uDrive (Dev)" : "uDrive",
     slug: "udrive-mobile",
     version: "1.0.0",
     orientation: "portrait",
     icon: "./assets/images/icon.png",
-    scheme: "udrive-mobile",
+    scheme: isStaging ? "udrive-mobile-dev" : "udrive-mobile",
     // The UI is light-only (GluestackUIProvider mode="light").
     userInterfaceStyle: "light",
-    // react-native-maps has no web support, and Expo Router's web SSR
-    // crashes trying to render screens that import it — the app is
+    // @maplibre/maplibre-react-native has no web support, and Expo Router's
+    // web SSR crashes trying to render screens that import it — the app is
     // mobile-only, so web is excluded rather than worked around.
     platforms: ["ios", "android"],
     // newArchEnabled: true,
     ios: {
       supportsTablet: true,
-      bundleIdentifier: "com.bahram101.udrive",
+      bundleIdentifier: appId,
       infoPlist: {
         ITSAppUsesNonExemptEncryption: false,
         UIBackgroundModes: ["location"],
       },
     },
     android: {
-      package: "kz.udrive.taxi",
+      package: appId,
       // In EAS builds this comes from the GOOGLE_SERVICES_JSON file
       // environment variable, so the real credentials never touch git.
       googleServicesFile:
@@ -58,11 +55,6 @@ module.exports = {
       },
       // edgeToEdgeEnabled: true,
       predictiveBackGestureEnabled: false,
-      config: {
-        googleMaps: {
-          apiKey: googleMapsApiKey || "",
-        },
-      },
       permissions: [
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION",
@@ -73,6 +65,7 @@ module.exports = {
     },
     plugins: [
       "expo-router",
+      "@maplibre/maplibre-react-native",
       [
         "expo-splash-screen",
         {

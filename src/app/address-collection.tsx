@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import AppButton from "@/components/common/AppButton";
 import AppInput from "@/components/common/AppInput";
-import { AppMap, AppMapMarker } from "@/components/common/AppMap";
+import { PinPickerMap } from "@/components/common/PinPickerMap";
 import { Heading } from "@/components/ui/heading";
 import Loader from "@/components/ui/Loader";
 import { Text } from "@/components/ui/text";
@@ -114,20 +114,15 @@ export default function AddressCollectionScreen() {
             <AppButton onPress={location.refetch}>Попробовать снова</AppButton>
           </VStack>
         ) : location.coordinate && activeCoordinate ? (
-          <AppMap
+          <PinPickerMap
             initialCoordinate={location.coordinate}
             initialZoom={INITIAL_ZOOM}
-            onPress={setMarkerCoordinate}
-          >
-            <AppMapMarker
-              id="address"
-              coordinate={activeCoordinate}
-              draggable
-              onDragEnd={setMarkerCoordinate}
-              title="Адрес"
-              color={COLORS.brand[800]}
-            />
-          </AppMap>
+            coordinate={activeCoordinate}
+            onCoordinateChange={setMarkerCoordinate}
+            markerId="address"
+            markerColor={COLORS.brand[800]}
+            markerTitle="Адрес"
+          />
         ) : null}
       </View>
 

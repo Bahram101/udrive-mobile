@@ -4,10 +4,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 
-import { type MapCoordinates, toLngLat } from "@/components/common/AppMap";
-
-const USER_LOCATION_ZOOM = 15;
-const CAMERA_ANIMATION_DURATION_MS = 500;
+import { easeCameraTo, type MapCoordinates } from "@/components/common/AppMap";
 
 export function useInitialMapCenter(isOnline: boolean) {
   const cameraRef = useRef<CameraRef>(null);
@@ -118,15 +115,7 @@ export function useInitialMapCenter(isOnline: boolean) {
     }
 
     hasCenteredRef.current = true;
-    try {
-      cameraRef.current.easeTo({
-        center: toLngLat(coordinate),
-        zoom: USER_LOCATION_ZOOM,
-        duration: CAMERA_ANIMATION_DURATION_MS,
-      });
-    } catch {
-      // Camera native handle may not be attached if unmounting concurrently.
-    }
+    easeCameraTo(cameraRef.current, coordinate);
   }, [isMapReady, coordinate]);
 
   const handleMapReady = useCallback(() => {

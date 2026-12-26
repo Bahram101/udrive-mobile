@@ -32,11 +32,15 @@ export type CreateOrderPayload = {
   toLng?: number;
 };
 
-export type CreateOrderInput = {
-  fromAddress: string;
-  toAddress?: string;
+export type PriceQuoteParams = {
+  fromLat: number;
+  fromLng: number;
   toLat?: number;
   toLng?: number;
+};
+
+export type PriceQuoteResponse = {
+  price: number;
 };
 
 export type OrderResponse = {

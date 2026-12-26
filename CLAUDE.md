@@ -17,7 +17,7 @@
 ## Окружения и запуск
 
 - Dev (`.env`) и `development`/`preview`-сборки используют `https://api-test.u-drive.kz/api`, `production`-сборка — `https://api.u-drive.kz/api` (задано в `eas.json`).
-- `development`/`preview`/`staging`-сборки — отдельное приложение `kz.udrive.taxi.dev` «uDrive (Dev)» (`APP_VARIANT=staging` в `eas.json`), ставится рядом с основным `kz.udrive.taxi`. Для него в Firebase отдельное Android-приложение, и `GOOGLE_SERVICES_JSON` окружений development/preview должен его содержать.
+- `development`-сборка — отдельное приложение `kz.udrive.taxi.local` «uDrive (Local)» (`APP_VARIANT=development`) для работы с Metro; `preview`/`staging` — `kz.udrive.taxi.dev` «uDrive (Dev)» (`APP_VARIANT=staging`); все три ставятся рядом с основным `kz.udrive.taxi` и друг с другом. Для каждого из пакетов `.dev` и `.local` в Firebase своё Android-приложение: `GOOGLE_SERVICES_JSON` окружения development должен содержать `kz.udrive.taxi.local`, окружения preview — `kz.udrive.taxi.dev`; FCM V1 ключ в EAS Credentials нужен для каждого пакета.
 - Тестировщикам — профиль `staging` (как production, но тестовый сервер): `eas build -p all --profile staging --auto-submit` → Android во внутреннее тестирование Play (приложение «uDrive (Dev)»), iOS — в TestFlight (отдельное приложение в App Store Connect). `preview` — APK по ссылке без Play.
 - Metro: в одной Wi-Fi сети — `npx expo start -c`, в другой сети — `npx expo start -c --tunnel`.
 

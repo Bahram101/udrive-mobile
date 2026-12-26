@@ -20,7 +20,7 @@ export function OrderNotice({
   return (
     <VStack
       className={cn(
-        "mt-2 gap-2 rounded-2xl border p-4",
+        "gap-2 rounded-2xl border p-4",
         tone === "destructive"
           ? "border-destructive bg-destructive/5"
           : "border-brand-400 bg-brand-50",

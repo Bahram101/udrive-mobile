@@ -14,7 +14,7 @@ import { VStack } from "@/components/ui/vstack";
 import { COLORS } from "@/constants/theme";
 import type { Coordinates } from "@/features/addressCollection/addressCollection.types";
 import { useCreateAddress } from "@/features/addressCollection/hooks/useCreateAddress";
-import { useCurrentLocation } from "@/features/addressCollection/hooks/useCurrentLocation";
+import { useCurrentLocation } from "@/hooks/useCurrentLocation";
 
 const INITIAL_ZOOM = 16;
 

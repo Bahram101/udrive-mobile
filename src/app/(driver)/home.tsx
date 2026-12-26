@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import ScreenLayout from "@/components/common/ScreenLayout";
+import ScreenLayout, {
+  useFloatingHeaderHeight,
+} from "@/components/common/ScreenLayout";
 import { AccessRestrictedBanner } from "@/features/driver/components/AccessRestrictedBanner";
 import { AccessRestrictedSheet } from "@/features/driver/components/AccessRestrictedSheet";
 import { DriverIdleMap } from "@/features/driver/components/DriverIdleMap";
@@ -28,9 +29,7 @@ export default function DriverOrderFeedScreen() {
   } = useDriverAccessChecklist();
   const showAccessBanner = !isChecklistLoading && hasBlockers;
   const [isAccessSheetOpen, setIsAccessSheetOpen] = useState(false);
-  const insets = useSafeAreaInsets();
-  // floating header is position:absolute, doesn't reserve space — offset manually
-  const floatingHeaderHeight = insets.top + 60;
+  const floatingHeaderHeight = useFloatingHeaderHeight();
 
   const handleCancel = () => {
     if (!currentOrder.data) return;

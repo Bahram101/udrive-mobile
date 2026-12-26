@@ -1,32 +1,20 @@
 import { Ionicons } from "@expo/vector-icons";
-import { BottomTabBarHeightContext } from "@react-navigation/bottom-tabs";
-import { useContext } from "react";
 import { View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppMap } from "@/components/common/AppMap";
 import { Text } from "@/components/ui/text";
 import { DEFAULT_MAP_CENTER } from "@/constants/map";
-import { COLORS } from "@/constants/theme";
+import { CARD_SHADOW, COLORS } from "@/constants/theme";
+import { useFloatingCardBottomOffset } from "@/hooks/useFloatingCardBottomOffset";
 
 import { useInitialMapCenter } from "../hooks/useInitialMapCenter";
-
-const CARD_SHADOW = {
-  shadowColor: "#000",
-  shadowOffset: { width: 0, height: 2 },
-  shadowOpacity: 0.12,
-  shadowRadius: 8,
-  elevation: 6,
-};
 
 type DriverIdleMapProps = {
   isOnline: boolean;
 };
 
 export function DriverIdleMap({ isOnline }: DriverIdleMapProps) {
-  const insets = useSafeAreaInsets();
-  const tabBarHeight = useContext(BottomTabBarHeightContext);
-  const bottomOffset = (tabBarHeight ? 0 : insets.bottom) + 16;
+  const bottomOffset = useFloatingCardBottomOffset();
 
   const { cameraRef, hasLocationPermission, handleMapReady } =
     useInitialMapCenter(isOnline);

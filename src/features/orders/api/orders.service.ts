@@ -6,9 +6,19 @@ import type {
   CurrentOrderResponse,
   Order,
   OrderResponse,
+  PriceQuoteParams,
+  PriceQuoteResponse,
 } from "../orders.types";
 
 export const OrdersService = {
+  async getPriceQuote(params: PriceQuoteParams): Promise<number> {
+    const { data } = await apiClient.get<PriceQuoteResponse>(
+      "/client/orders/price",
+      { params },
+    );
+    return data.price;
+  },
+
   async createOrder(payload: CreateOrderPayload): Promise<Order> {
     const { data } = await apiClient.post<CreateOrderResponse>(
       "/client/orders",

@@ -11,9 +11,13 @@ import {
   ViewAnnotation,
 } from "@maplibre/maplibre-react-native";
 import { type ReactNode, type Ref, useMemo } from "react";
-import { type NativeSyntheticEvent, StyleSheet, View } from "react-native";
+import { type NativeSyntheticEvent, StyleSheet, Text, View } from "react-native";
 
-import { MAP_STYLE_URL } from "@/constants/map";
+import {
+  CAMERA_ANIMATION_DURATION_MS,
+  MAP_STYLE_URL,
+  USER_LOCATION_ZOOM,
+} from "@/constants/map";
 
 export type MapCoordinates = {
   latitude: number;
@@ -22,6 +26,19 @@ export type MapCoordinates = {
 
 export function toLngLat(coordinate: MapCoordinates): LngLat {
   return [coordinate.longitude, coordinate.latitude];
+}
+
+export function easeCameraTo(camera: CameraRef, coordinate: MapCoordinates) {
+  try {
+    camera.easeTo({
+      center: toLngLat(coordinate),
+      zoom: USER_LOCATION_ZOOM,
+      duration: CAMERA_ANIMATION_DURATION_MS,
+    });
+  } catch {
+    // Camera.js#setStop throws synchronously if findNodeHandle(nativeRef.current)
+    // is null during concurrent mount/unmount before the native handle attaches.
+  }
 }
 
 export function fromLngLat([longitude, latitude]: LngLat): MapCoordinates {
@@ -94,6 +111,7 @@ type AppMapMarkerProps = {
   id?: string;
   coordinate: MapCoordinates;
   color: string;
+  label?: string;
   title?: string;
   description?: string;
   draggable?: boolean;
@@ -104,6 +122,7 @@ export function AppMapMarker({
   id,
   coordinate,
   color,
+  label,
   title,
   description,
   draggable = false,
@@ -112,7 +131,11 @@ export function AppMapMarker({
   const pin = (
     <View key="pin" style={styles.pinContainer}>
       <View style={[styles.pinHead, { backgroundColor: color }]}>
-        <View style={styles.pinDot} />
+        {label ? (
+          <Text style={styles.pinLabel}>{label}</Text>
+        ) : (
+          <View style={styles.pinDot} />
+        )}
       </View>
       <View style={[styles.pinTail, { borderTopColor: color }]} />
     </View>
@@ -160,6 +183,14 @@ const styles = StyleSheet.create({
     height: 6,
     borderRadius: 3,
     backgroundColor: "#ffffff",
+  },
+  pinLabel: {
+    color: "#ffffff",
+    fontSize: 11,
+    fontWeight: "700",
+    lineHeight: 13,
+    textAlign: "center",
+    includeFontPadding: false,
   },
   pinTail: {
     width: 0,

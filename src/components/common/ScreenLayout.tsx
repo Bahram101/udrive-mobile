@@ -5,6 +5,22 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import SideMenu from "@/components/common/SideMenu";
 
+const FLOATING_HEADER_TOP_PADDING = 8;
+const FLOATING_HEADER_BUTTON_SIZE = 40;
+const FLOATING_HEADER_BOTTOM_PADDING = 12;
+const FLOATING_HEADER_BORDER_WIDTH = 1;
+
+export const FLOATING_HEADER_CONTENT_HEIGHT =
+  FLOATING_HEADER_TOP_PADDING +
+  FLOATING_HEADER_BUTTON_SIZE +
+  FLOATING_HEADER_BOTTOM_PADDING +
+  FLOATING_HEADER_BORDER_WIDTH;
+
+export function useFloatingHeaderHeight() {
+  const insets = useSafeAreaInsets();
+  return insets.top + FLOATING_HEADER_CONTENT_HEIGHT;
+}
+
 type Props = {
   children: ReactNode;
   topBarCenter?: ReactNode;
@@ -28,7 +44,11 @@ const ScreenLayout = ({
           ? "flex-row items-center justify-between border-b border-border bg-background px-4 pb-3"
           : "flex-row items-center justify-between border-b border-border -mx-4 mb-3 px-4 pb-1 pt-2"
       }
-      style={floatingHeader ? { paddingTop: insets.top + 8 } : undefined}
+      style={
+        floatingHeader
+          ? { paddingTop: insets.top + FLOATING_HEADER_TOP_PADDING }
+          : undefined
+      }
     >
       <Pressable
         onPress={() => setIsMenuOpen(true)}

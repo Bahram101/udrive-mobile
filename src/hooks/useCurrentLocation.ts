@@ -1,10 +1,11 @@
 import * as Location from "expo-location";
 import { useCallback, useEffect, useState } from "react";
 
-import type { Coordinates } from "../addressCollection.types";
+import type { MapCoordinates } from "@/components/common/AppMap";
 
 export function useCurrentLocation() {
-  const [coordinate, setCoordinate] = useState<Coordinates | null>(null);
+  const [coordinate, setCoordinate] = useState<MapCoordinates | null>(null);
+  const [hasPermission, setHasPermission] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -24,12 +25,15 @@ export function useCurrentLocation() {
         if (canceled) return;
 
         if (status !== Location.PermissionStatus.GRANTED) {
+          setHasPermission(false);
           setError(
             "Разрешите доступ к геолокации, чтобы выбрать точку на карте",
           );
           setIsLoading(false);
           return;
         }
+
+        setHasPermission(true);
 
         const position = await Location.getCurrentPositionAsync({
           accuracy: Location.Accuracy.Balanced,
@@ -60,6 +64,7 @@ export function useCurrentLocation() {
 
   return {
     coordinate,
+    hasPermission,
     isLoading,
     error,
     refetch,

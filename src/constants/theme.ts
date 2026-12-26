@@ -19,4 +19,15 @@ export const COLORS = {
     600: "#dc2626",
     700: "#b91c1c",
   },
+  map: {
+    destination: "#16a34a",
+  },
+} as const;
+
+export const CARD_SHADOW = {
+  shadowColor: "#000",
+  shadowOffset: { width: 0, height: 2 },
+  shadowOpacity: 0.12,
+  shadowRadius: 8,
+  elevation: 6,
 } as const;

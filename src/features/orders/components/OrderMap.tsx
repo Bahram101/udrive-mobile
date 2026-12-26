@@ -6,10 +6,11 @@ import { View } from "react-native";
 import {
   AppMap,
   AppMapMarker,
+  easeCameraTo,
   type MapCoordinates,
-  toLngLat,
   toLngLatBounds,
 } from "@/components/common/AppMap";
+import { CAMERA_ANIMATION_DURATION_MS } from "@/constants/map";
 import { COLORS } from "@/constants/theme";
 
 import type { Order } from "../orders.types";
@@ -100,17 +101,13 @@ export function OrderMap({ order, role }: OrderMapProps) {
       driverPosition.longitude === clientPosition.longitude;
 
     if (isSamePoint) {
-      cameraRef.current.easeTo({
-        center: toLngLat(clientPosition),
-        zoom: 15,
-        duration: 500,
-      });
+      easeCameraTo(cameraRef.current, clientPosition);
       return;
     }
 
     cameraRef.current.fitBounds(toLngLatBounds(driverPosition, clientPosition), {
       padding: { top: 60, right: 60, bottom: 60, left: 60 },
-      duration: 500,
+      duration: CAMERA_ANIMATION_DURATION_MS,
       easing: "ease",
     });
   }, [isMapReady, driverPosition, clientPosition]);

@@ -75,6 +75,7 @@ npm run lint
 ## Git
 
 - Conventional Commits на английском: `fix(orders): ...`, `feat(driver): ...`.
+- Ветки: `feature/...` → `develop` (тест: сборки development/preview/staging) → `master` (прод: сборка production). Новая работа — в отдельной ветке от `develop`; в `master` попадает только проверенное на тесте (слияние `develop` → `master`). Напрямую в `master` не коммитить.
 - Коммит/пуш — только по просьбе владельца. Не коммитить `.env`.
 - `google-services.json` не хранится в git (`.gitignore`). Локально — файл в корне проекта (скачать из Firebase Console → Project settings → Android app). В EAS-сборках — файловая переменная `GOOGLE_SERVICES_JSON` (есть в development, preview, production). В `.env` её добавлять не нужно.
 - API-ключи Firebase ограничивать в Google Cloud Console (пакет `kz.udrive.taxi` + SHA-1). Пакет `com.udrive.mobile` в Google Play занят — не возвращать. (Google Maps не используется — карты переведены на MapLibre.)

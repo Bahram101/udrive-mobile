@@ -12,8 +12,13 @@ export type Order = {
   price: number | null;
   createdAt: string;
   updatedAt: string;
+  completedAt: string | null;
+  cancelledAt: string | null;
+  cancelledBy: OrderCancelledBy | null;
   driver?: { name: string; lat: number | null; lng: number | null } | null;
 };
+
+export type OrderCancelledBy = "CLIENT" | "DRIVER";
 
 export type OrderStatus =
   | "NEW"
@@ -52,3 +57,8 @@ export type CurrentOrderResponse = {
 };
 
 export type CreateOrderResponse = OrderResponse;
+
+export type ClientOrderHistoryResponse = {
+  orders: Order[];
+  nextCursor: string | null;
+};

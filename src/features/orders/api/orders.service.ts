@@ -1,6 +1,7 @@
 import { apiClient } from "@/lib/api/client";
 
 import type {
+  ClientOrderHistoryResponse,
   CreateOrderPayload,
   CreateOrderResponse,
   CurrentOrderResponse,
@@ -9,6 +10,8 @@ import type {
   PriceQuoteParams,
   PriceQuoteResponse,
 } from "../orders.types";
+
+const CLIENT_ORDER_HISTORY_LIMIT = 20;
 
 export const OrdersService = {
   async getPriceQuote(params: PriceQuoteParams): Promise<number> {
@@ -32,6 +35,21 @@ export const OrdersService = {
       `/${role}/orders/current`,
     );
     return data.order;
+  },
+
+  async getClientOrderHistory(
+    cursor?: string,
+  ): Promise<ClientOrderHistoryResponse> {
+    const { data } = await apiClient.get<ClientOrderHistoryResponse>(
+      "/client/orders",
+      {
+        params: {
+          limit: CLIENT_ORDER_HISTORY_LIMIT,
+          ...(cursor ? { cursor } : {}),
+        },
+      },
+    );
+    return data;
   },
 
   async cancelClientOrder(orderId: string): Promise<Order> {

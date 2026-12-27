@@ -7,7 +7,7 @@ import { VStack } from "@/components/ui/vstack";
 
 export type LegalDocument = "terms" | "privacy";
 
-const TITLES: Record<LegalDocument, string> = {
+export const LEGAL_DOCUMENT_TITLES: Record<LegalDocument, string> = {
   terms: "Пользовательское соглашение",
   privacy: "Политика конфиденциальности",
 };
@@ -103,7 +103,7 @@ export function LegalDocumentModal({ document, onClose }: Props) {
             <Ionicons name="close" size={24} color="#0a0a0a" />
           </Pressable>
 
-          <Heading size="2xl">{document ? TITLES[document] : ""}</Heading>
+          <Heading size="2xl">{document ? LEGAL_DOCUMENT_TITLES[document] : ""}</Heading>
 
           <VStack className="gap-5">
             {sections.map((section) => (

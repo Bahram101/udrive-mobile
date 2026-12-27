@@ -19,7 +19,7 @@ import {
 } from "@/components/common/AppMap";
 import { MapLocateButton } from "@/components/common/MapLocateButton";
 import { PinPickerMap } from "@/components/common/PinPickerMap";
-import { Heading } from "@/components/ui/heading";
+import ScreenHeader from "@/components/common/ScreenHeader";
 import { Text } from "@/components/ui/text";
 import { DEFAULT_MAP_CENTER } from "@/constants/map";
 import { CARD_SHADOW, COLORS } from "@/constants/theme";
@@ -152,21 +152,7 @@ export default function NewSavedAddressScreen() {
 
       <AddressSearchBar
         topPadding={insets.top + 8}
-        header={
-          <View className="flex-row items-center gap-3">
-            <Pressable
-              onPress={() => router.back()}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel="Назад"
-              className="h-10 w-10 items-center justify-center rounded-full bg-muted"
-            >
-              <Ionicons name="arrow-back" size={24} color="#0a0a0a" />
-            </Pressable>
-
-            <Heading size="xl">Новый адрес</Heading>
-          </View>
-        }
+        header={<ScreenHeader title="Новый адрес" layout="inline" />}
         query={searchQuery}
         isOpen={isResultsOpen}
         isEditable={!createSavedAddress.isPending}

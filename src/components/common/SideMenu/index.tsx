@@ -150,32 +150,35 @@ export default function SideMenu({ visible, onClose }: SideMenuProps) {
           <View className="h-px bg-border" />
 
           <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-            {MENU_ITEMS.map((item) => (
-              <Pressable
-                key={item.key}
-                className="flex-row items-center gap-4 py-3.5"
-                onPress={
-                  item.key === "addressCollection"
-                    ? () => {
-                        onClose();
-                        router.push("/address-collection");
-                      }
-                    : undefined
-                }
-              >
-                <Ionicons name={item.icon} size={22} color="#0a0a0a" />
-                <Text className="flex-1 text-[15px] font-medium">
-                  {item.label}
-                </Text>
-                {item.badge && (
-                  <View className="rounded bg-destructive px-1.5 py-0.5">
-                    <Text className="text-[10px] font-bold text-white">
-                      {item.badge}
-                    </Text>
-                  </View>
-                )}
-              </Pressable>
-            ))}
+            {MENU_ITEMS.map((item) => {
+              const { href } = item;
+              return (
+                <Pressable
+                  key={item.key}
+                  className="flex-row items-center gap-4 py-3.5"
+                  onPress={
+                    href
+                      ? () => {
+                          onClose();
+                          router.push(href);
+                        }
+                      : undefined
+                  }
+                >
+                  <Ionicons name={item.icon} size={22} color="#0a0a0a" />
+                  <Text className="flex-1 text-[15px] font-medium">
+                    {item.label}
+                  </Text>
+                  {item.badge && (
+                    <View className="rounded bg-destructive px-1.5 py-0.5">
+                      <Text className="text-[10px] font-bold text-white">
+                        {item.badge}
+                      </Text>
+                    </View>
+                  )}
+                </Pressable>
+              );
+            })}
 
             <Pressable
               className="flex-row items-center gap-4 py-3.5"

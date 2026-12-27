@@ -1,17 +1,17 @@
-import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import AppButton from "@/components/common/AppButton";
 import AppInput from "@/components/common/AppInput";
+import ScreenHeader from "@/components/common/ScreenHeader";
 import Toast from "@/components/common/Toast";
-import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import type { UpdateDriverProfilePayload } from "@/features/driver/driver.types";
 import { useDriverProfile } from "@/features/driver/hooks/useDriverProfile";
 import { useUpdateDriverProfile } from "@/features/driver/hooks/useUpdateDriverProfile";
+import { formatPhoneForDisplay } from "@/lib/phone";
 import { useAuth } from "@/providers/AuthProvider";
 
 const CAR_COLORS = [
@@ -26,7 +26,7 @@ const CAR_COLORS = [
 ] as const;
 
 export default function ProfileScreen() {
-  const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const hasDriver = Boolean(user?.driver);
 
@@ -93,26 +93,36 @@ export default function ProfileScreen() {
         contentContainerStyle={{
           flexGrow: 1,
           paddingHorizontal: 24,
-          paddingTop: 56,
-          paddingBottom: 32,
+          paddingTop: insets.top + 16,
+          paddingBottom: insets.bottom + 24,
         }}
       >
         <VStack className="gap-6">
-          <Pressable
-            onPress={() => router.back()}
-            hitSlop={8}
-            className="h-10 w-10 items-center justify-center rounded-full bg-muted"
-          >
-            <Ionicons name="arrow-back" size={24} color="#0a0a0a" />
-          </Pressable>
-
-          <VStack className="gap-2">
-            <Heading size="2xl">Профиль</Heading>
-            <Text className="text-muted-foreground">
-              {hasDriver
+          <ScreenHeader
+            title="Профиль"
+            subtitle={
+              hasDriver
                 ? "Данные автомобиля и контактный email"
-                : "Контактные данные профиля"}
-            </Text>
+                : "Контактные данные профиля"
+            }
+          />
+
+          <VStack className="gap-3 rounded-2xl border border-border bg-muted p-4">
+            <VStack className="gap-0.5">
+              <Text className="text-xs text-muted-foreground">Имя</Text>
+              <Text className="text-base font-semibold">
+                {user?.name || "—"}
+              </Text>
+            </VStack>
+
+            <View className="h-px bg-border" />
+
+            <VStack className="gap-0.5">
+              <Text className="text-xs text-muted-foreground">Телефон</Text>
+              <Text className="text-base font-semibold">
+                {user?.phone ? formatPhoneForDisplay(user.phone) : "—"}
+              </Text>
+            </VStack>
           </VStack>
 
           {hasDriver && profile.isLoading ? (

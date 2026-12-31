@@ -4,13 +4,13 @@ import { useState } from "react";
 import { FlatList, View } from "react-native";
 
 import AppButton from "@/components/common/AppButton";
+import ConfirmSheet from "@/components/common/ConfirmSheet";
 import ScreenLayout from "@/components/common/ScreenLayout";
 import Toast from "@/components/common/Toast";
 import Loader from "@/components/ui/Loader";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { COLORS } from "@/constants/theme";
-import { DeleteSavedAddressSheet } from "@/features/savedAddresses/components/DeleteSavedAddressSheet";
 import { SavedAddressRow } from "@/features/savedAddresses/components/SavedAddressRow";
 import { useDeleteSavedAddress } from "@/features/savedAddresses/hooks/useDeleteSavedAddress";
 import { useSavedAddresses } from "@/features/savedAddresses/hooks/useSavedAddresses";
@@ -156,9 +156,16 @@ export default function ClientAddressesScreen() {
         </View>
       </ScreenLayout>
 
-      <DeleteSavedAddressSheet
-        address={addressToDelete}
-        isDeleting={deleteAddress.isPending}
+      <ConfirmSheet
+        visible={addressToDelete !== null}
+        title="Удалить адрес?"
+        description={
+          addressToDelete
+            ? `«${addressToDelete.title}» — ${addressToDelete.address}`
+            : undefined
+        }
+        confirmLabel="Удалить"
+        isPending={deleteAddress.isPending}
         errorMessage={
           deleteAddress.isError ? deleteAddress.error.message : null
         }

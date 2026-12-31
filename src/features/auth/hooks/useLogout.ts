@@ -1,23 +1,24 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from "@tanstack/react-query";
 
-import { useAuth } from '@/providers/AuthProvider';
-import { DriverService } from '@/features/driver/api/driver.service';
+import { DriverService } from "@/features/driver/api/driver.service";
+import { useAuth } from "@/providers/AuthProvider";
+
+import { useClearLocalSession } from "./useClearLocalSession";
 
 export function useLogout() {
-  const { signOut, user } = useAuth();
-  const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const clearLocalSession = useClearLocalSession();
 
   return useMutation({
     mutationFn: async () => {
-      if (user?.role === 'DRIVER') {
+      if (user?.role === "DRIVER") {
         try {
           await DriverService.updateStatus({ isOnline: false });
         } catch (error) {
-          console.warn('Failed to update driver status on logout:', error);
+          console.warn("Failed to update driver status on logout:", error);
         }
       }
-      await signOut();
-      queryClient.clear();
+      await clearLocalSession();
     },
   });
 }

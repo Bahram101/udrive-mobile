@@ -11,6 +11,7 @@ import { DriverIdleMap } from "@/features/driver/components/DriverIdleMap";
 import { OnlineToggle } from "@/features/driver/components/OnlineToggle";
 import { useDriverAccessChecklist } from "@/features/driver/hooks/useDriverAccessChecklist";
 import { useDriverStatus } from "@/features/driver/hooks/useDriverStatus";
+import { DriverClientContact } from "@/features/orders/components/DriverClientContact";
 import { DriverOrderStatusAction } from "@/features/orders/components/DriverOrderStatusAction";
 import { OrderMap } from "@/features/orders/components/OrderMap";
 import { OrderSheet } from "@/features/orders/components/OrderSheet";
@@ -71,6 +72,11 @@ export default function DriverOrderFeedScreen() {
             isCancelling={cancelOrder.isPending}
             cancelErrorMessage={cancelOrder.error?.message}
           >
+            {currentOrder.data.clientContact && (
+              <DriverClientContact
+                clientContact={currentOrder.data.clientContact}
+              />
+            )}
             <DriverOrderStatusAction
               order={currentOrder.data}
               onUpdated={() => currentOrder.refetch()}

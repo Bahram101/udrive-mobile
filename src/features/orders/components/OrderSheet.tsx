@@ -24,7 +24,11 @@ export function OrderSheet({
   cancelErrorMessage,
   children,
 }: OrderSheetProps) {
-  const snapPoints = useMemo(() => ["26%", "40%"], []);
+  const hasExtraContent = Boolean(children) || Boolean(order.clientContact);
+  const snapPoints = useMemo(
+    () => (hasExtraContent ? ["40%", "58%"] : ["26%", "40%"]),
+    [hasExtraContent],
+  );
 
   return (
     <BottomSheet

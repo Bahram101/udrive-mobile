@@ -11,6 +11,8 @@ export type AuthUser = {
   avatar?: string | null;
   rating?: number | null;
   termsAcceptedAt: string | null;
+  contactPhone: string | null;
+  showContactPhone: boolean;
   driver?: { id: string };
 };
 

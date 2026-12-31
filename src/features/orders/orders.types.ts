@@ -16,6 +16,12 @@ export type Order = {
   cancelledAt: string | null;
   cancelledBy: OrderCancelledBy | null;
   driver?: { name: string; lat: number | null; lng: number | null } | null;
+  clientContact?: OrderClientContact | null;
+};
+
+export type OrderClientContact = {
+  name: string;
+  phone: string;
 };
 
 export type OrderCancelledBy = "CLIENT" | "DRIVER";

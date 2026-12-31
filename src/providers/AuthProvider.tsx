@@ -22,7 +22,16 @@ type AuthContextValue = {
   signOut: () => Promise<void>;
   refreshUser: () => Promise<AuthUser>;
   switchRole: () => Promise<AuthUser>;
+  updateUser: (authUser: AuthUser) => Promise<void>;
 };
+
+function normalizeAuthUser(authUser: AuthUser): AuthUser {
+  return {
+    ...authUser,
+    contactPhone: authUser.contactPhone ?? null,
+    showContactPhone: authUser.showContactPhone ?? false,
+  };
+}
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -43,11 +52,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       userStorage.getUser(),
     ]);
     if (accessToken && storedUser) {
-      setUser(storedUser);
+      setUser(normalizeAuthUser(storedUser));
     } else {
       await Promise.all([tokenStorage.clearTokens(), userStorage.clearUser()]);
     }
     setIsLoading(false);
+  }
+
+  async function updateUser(authUser: AuthUser) {
+    const normalized = normalizeAuthUser(authUser);
+    await userStorage.setUser(normalized);
+    setUser(normalized);
   }
 
   async function signIn(payload: VerifyOtpPayload) {
@@ -56,12 +71,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refreshToken,
       user: authUser,
     } = await authService.verifyOtp(payload);
+    const normalized = normalizeAuthUser(authUser);
     await Promise.all([
       tokenStorage.setTokens(accessToken, refreshToken),
-      userStorage.setUser(authUser),
+      userStorage.setUser(normalized),
     ]);
-    setUser(authUser);
-    return authUser;
+    setUser(normalized);
+    return normalized;
   }
 
   async function signOut() {
@@ -75,9 +91,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function refreshUser() {
     const { user: authUser } = await authService.getMe();
-    await userStorage.setUser(authUser);
-    setUser(authUser);
-    return authUser;
+    const normalized = normalizeAuthUser(authUser);
+    await userStorage.setUser(normalized);
+    setUser(normalized);
+    return normalized;
   }
 
   async function switchRole() {
@@ -86,12 +103,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refreshToken,
       user: authUser,
     } = await authService.switchRole();
+    const normalized = normalizeAuthUser(authUser);
     await Promise.all([
       tokenStorage.setTokens(accessToken, refreshToken),
-      userStorage.setUser(authUser),
+      userStorage.setUser(normalized),
     ]);
-    setUser(authUser);
-    return authUser;
+    setUser(normalized);
+    return normalized;
   }
 
   return (
@@ -105,6 +123,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           signOut,
           refreshUser,
           switchRole,
+          updateUser,
         }),
         [user, isLoading],
       )}

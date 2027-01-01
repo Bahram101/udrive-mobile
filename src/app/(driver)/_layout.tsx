@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -10,6 +11,7 @@ import { DriverApplicationScreen } from "@/features/driver/components/DriverAppl
 import { DriverPendingScreen } from "@/features/driver/components/DriverPendingScreen";
 import { SwitchToClientButton } from "@/features/driver/components/SwitchToClientButton";
 import { useDriverApplication } from "@/features/driver/hooks/useDriverApplication";
+import { stopLocationTracking } from "@/features/driver/services/locationTask";
 import { useRegisterPushToken } from "@/features/notifications/hooks/useRegisterPushToken";
 import { useAuth } from "@/providers/AuthProvider";
 
@@ -25,13 +27,18 @@ export default function DriverLayout() {
   const { user } = useAuth();
   const isDriver = user?.role === "DRIVER";
   const application = useDriverApplication(isDriver);
+  const status = application.data?.status;
+
+  // Access can be revoked while the driver is on the line.
+  useEffect(() => {
+    if (status && status !== "APPROVED") void stopLocationTracking();
+  }, [status]);
 
   if (!isDriver) {
     return <Loader color="black" />;
   }
 
   const cachedStatus = user.driver?.applicationStatus;
-  const status = application.data?.status;
 
   if (
     status === "APPROVED" ||

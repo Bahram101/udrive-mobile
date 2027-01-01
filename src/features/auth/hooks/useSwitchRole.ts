@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { DRIVER_APPLICATION_QUERY_KEY } from "@/features/driver/driver.queryKeys";
 import { withNormalizedError } from "@/lib/api/withNormalizedError";
 import { useAuth } from "@/providers/AuthProvider";
 
@@ -14,6 +15,7 @@ export function useSwitchRole() {
     mutationFn: () => withNormalizedError(() => switchRole()),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["driver", "status"] });
+      queryClient.invalidateQueries({ queryKey: DRIVER_APPLICATION_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ["driver", "current-order"] });
       queryClient.invalidateQueries({ queryKey: ["client", "current-order"] });
     },

@@ -1,17 +1,22 @@
+import { useQueryClient } from "@tanstack/react-query";
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
 import { Platform } from "react-native";
+
+import { DRIVER_APPLICATION_QUERY_KEY } from "@/features/driver/driver.queryKeys";
 
 import { NotificationsService } from "../api/notifications.service";
 import { loadNotifications } from "../lib/safeNotifications";
 
 export function useRegisterPushToken(role: "driver" | "client" = "driver") {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     let isMounted = true;
-    let subscription: { remove: () => void } | undefined;
+    let receivedSubscription: { remove: () => void } | undefined;
+    let responseSubscription: { remove: () => void } | undefined;
 
     async function setup() {
       const Notifications = await loadNotifications();
@@ -78,22 +83,40 @@ export function useRegisterPushToken(role: "driver" | "client" = "driver") {
 
       Notifications.setBadgeCountAsync(0).catch((err) => console.warn("Failed to set badge count:", err));
 
-      subscription = Notifications.addNotificationResponseReceivedListener(
-        () => {
+      receivedSubscription = Notifications.addNotificationReceivedListener(
+        (notification) => {
+          const data = notification.request.content.data;
+          if (data?.type === "driver-application") {
+            void queryClient.invalidateQueries({
+              queryKey: DRIVER_APPLICATION_QUERY_KEY,
+            });
+          }
+        },
+      );
+
+      responseSubscription =
+        Notifications.addNotificationResponseReceivedListener((response) => {
+          const data = response.notification.request.content.data;
+          if (data?.type === "driver-application") {
+            void queryClient.invalidateQueries({
+              queryKey: DRIVER_APPLICATION_QUERY_KEY,
+            });
+          }
+
           if (role === "client") {
             router.push("/(client)/home");
           } else {
             router.push("/(driver)/home");
           }
-        },
-      );
+        });
     }
 
     setup();
 
     return () => {
       isMounted = false;
-      subscription?.remove();
+      receivedSubscription?.remove();
+      responseSubscription?.remove();
     };
-  }, [router, role]);
+  }, [router, role, queryClient]);
 }

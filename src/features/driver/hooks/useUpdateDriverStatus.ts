@@ -1,10 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
 import * as Location from "expo-location";
 
 import { withNormalizedError } from "@/lib/api/withNormalizedError";
 
 import { DriverService } from "../api/driver.service";
 import type { UpdateDriverStatusResponse } from "../driver.types";
+import { DRIVER_APPLICATION_QUERY_KEY } from "../driver.queryKeys";
 import {
   requestBackgroundWithPriming,
   showDenialNoticeOnce,
@@ -66,13 +68,22 @@ export function useUpdateDriverStatus() {
         );
       }
 
-      const response = await withNormalizedError(() =>
-        DriverService.updateStatus({
-          isOnline: true,
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-        }),
-      );
+      const response = await withNormalizedError(async () => {
+        try {
+          return await DriverService.updateStatus({
+            isOnline: true,
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+          });
+        } catch (err) {
+          if (axios.isAxiosError(err) && err.response?.status === 403) {
+            void queryClient.invalidateQueries({
+              queryKey: DRIVER_APPLICATION_QUERY_KEY,
+            });
+          }
+          throw err;
+        }
+      });
 
       await startDriverTracking();
 

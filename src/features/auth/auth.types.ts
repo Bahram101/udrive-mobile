@@ -1,3 +1,5 @@
+import type { DriverApplicationStatus } from "@/features/driver/driver.types";
+
 export type Role = 'CLIENT' | 'DRIVER' | 'ADMIN';
 
 export type SelectableRole = Extract<Role, 'CLIENT' | 'DRIVER'>;
@@ -13,7 +15,7 @@ export type AuthUser = {
   termsAcceptedAt: string | null;
   contactPhone: string | null;
   showContactPhone: boolean;
-  driver?: { id: string };
+  driver?: { id: string; applicationStatus?: DriverApplicationStatus };
 };
 
 export type AuthTokens = {

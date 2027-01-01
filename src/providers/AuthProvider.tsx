@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -9,10 +10,12 @@ import {
 
 import { authService } from "@/features/auth/api/auth.service";
 import type { AuthUser, VerifyOtpPayload } from "@/features/auth/auth.types";
+import { DRIVER_APPLICATION_QUERY_KEY } from "@/features/driver/driver.queryKeys";
+import { stopLocationTracking } from "@/features/driver/services/locationTask";
 import { setUnauthorizedHandler } from "@/lib/api/authInterceptor";
+import { queryClient } from "@/lib/query/queryClient";
 import { userStorage } from "@/lib/storage/asyncStorage";
 import { tokenStorage } from "@/lib/storage/secureStore";
-import { stopLocationTracking } from "@/features/driver/services/locationTask";
 
 type AuthContextValue = {
   user: AuthUser | null;
@@ -59,11 +62,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoading(false);
   }
 
-  async function updateUser(authUser: AuthUser) {
+  const updateUser = useCallback(async (authUser: AuthUser) => {
     const normalized = normalizeAuthUser(authUser);
     await userStorage.setUser(normalized);
     setUser(normalized);
-  }
+  }, []);
 
   async function signIn(payload: VerifyOtpPayload) {
     const {
@@ -86,6 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       userStorage.clearUser(),
       stopLocationTracking(),
     ]);
+    queryClient.removeQueries({ queryKey: DRIVER_APPLICATION_QUERY_KEY });
     setUser(null);
   }
 
@@ -125,7 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           switchRole,
           updateUser,
         }),
-        [user, isLoading],
+        [user, isLoading, updateUser],
       )}
     >
       {children}

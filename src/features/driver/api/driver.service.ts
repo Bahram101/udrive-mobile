@@ -1,8 +1,11 @@
 import { apiClient } from "@/lib/api/client";
 
 import type {
+  DriverApplication,
+  DriverApplicationResponse,
   DriverProfile,
   DriverStatusResponse,
+  SubmitDriverApplicationPayload,
   UpdateDriverProfilePayload,
   UpdateDriverStatusPayload,
   UpdateDriverStatusResponse,
@@ -44,5 +47,22 @@ export const DriverService = {
       payload,
     );
     return data;
+  },
+
+  async getApplication(): Promise<DriverApplication> {
+    const { data } = await apiClient.get<DriverApplicationResponse>(
+      "/driver/application",
+    );
+    return data.application;
+  },
+
+  async submitApplication(
+    payload: SubmitDriverApplicationPayload,
+  ): Promise<DriverApplication> {
+    const { data } = await apiClient.post<DriverApplicationResponse>(
+      "/driver/application",
+      payload,
+    );
+    return data.application;
   },
 };

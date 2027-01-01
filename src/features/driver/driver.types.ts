@@ -13,6 +13,40 @@ export type Driver = {
   updatedAt: string;
 };
 
+export type DriverApplicationStatus =
+  | "NOT_SUBMITTED"
+  | "PENDING"
+  | "APPROVED"
+  | "REJECTED";
+
+export type DriverApplication = {
+  status: DriverApplicationStatus;
+  lastName: string | null;
+  firstName: string | null;
+  iin: string | null;
+  carBrand: string | null;
+  carModel: string | null;
+  carColor: string | null;
+  carNumber: string | null;
+  rejectionReason: string | null;
+  submittedAt: string | null;
+};
+
+export type DriverApplicationResponse = {
+  application: DriverApplication;
+};
+
+export type SubmitDriverApplicationPayload = {
+  lastName: string;
+  firstName: string;
+  iin: string;
+  carBrand: string;
+  carModel: string;
+  carColor: string;
+  carNumber: string;
+  agreementAccepted: true;
+};
+
 export type DriverProfile = {
   carBrand: string | null;
   carModel: string | null;
@@ -21,9 +55,6 @@ export type DriverProfile = {
 };
 
 export type UpdateDriverProfilePayload = Partial<{
-  carBrand: string;
-  carModel: string;
-  carColor: string;
   email: string;
 }>;
 
